@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Daily Horoscope</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --surface-elevated: #1c1c1f;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #f4f4f5;
+      --accent-text: #0a0a0b;
+      --error-bg: #231214;
+      --error-border: #5c2126;
+      --error-text: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 40px 16px 72px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.95rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    input {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #6b6b73;
+    }
+
+    input:focus {
+      border-color: #71717a;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #71717a;
+      margin-top: 2px;
+    }
+
+    button {
+      margin-top: 18px;
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .error {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #result {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .greeting {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .badge {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .cusp-note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .highlight {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .prose {
+      font-size: 0.96rem;
+      color: #e4e4e7;
+    }
+
+    .day-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      font-size: 0.93rem;
+      color: #e4e4e7;
+    }
+
+    .advice-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+    }
+
+    .meta-row .label {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .meta-row .value {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .sky-meta {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .planet-list {
+      margin-top: 12px;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    @media (max-width: 680px) {
+      .day-flow {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .form-grid,
+      .sections-grid,
+      .meta-grid,
+      .planet-list {
+        grid-template-columns: 1fr;
+      }
+
+      .card,
+      .mini-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Daily Horoscope</h1>
+      <p>Grounded daily readings shaped by live planetary positions and the Moon phase.</p>
+    </header>
+
+    <section class="card">
+      <form id="horoscope-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="Enter your name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="dob">Date of Birth</label>
+            <input id="dob" type="text" placeholder="e.g., 24/02/2007" />
+            <span class="hint">Accepts 24/02/2007, 24 Feb 2007, or 2007-02-24</span>
+          </div>
+        </div>
+        <button id="submit-btn" type="submit">Get Today's Reading</button>
+      </form>
+      <div id="error-box" class="error hidden"></div>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="card">
+        <div class="result-head">
+          <div id="greeting" class="greeting"></div>
+          <div id="sign-badge" class="badge"></div>
+        </div>
+        <p id="cusp-note" class="cusp-note hidden"></p>
+        <div class="highlight">
+          <div class="section-label">Why Today Feels This Way</div>
+          <p id="sky-highlight"></p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="section-label">Overall Vibe</div>
+        <p id="overall-vibe" class="prose"></p>
+      </article>
+
+      <div class="day-flow">
+        <article class="mini-card">
+          <div class="section-label">Morning</div>
+          <p id="morning"></p>
+        </article>
+        <article class="mini-card">
+          <div class="section-label">Afternoon</div>
+          <p id="afternoon"></p>
+        </article>
+        <article class="mini-card">
+          <div class="section-label">Evening</div>
+          <p id="evening"></p>
+        </article>
+      </div>
+
+      <div class="sections-grid">
+        <article class="mini-card">
+          <div class="section-label">Career &amp; Studies</div>
+          <p id="career"></p>
+        </article>
+        <article class="mini-card">
+          <div class="section-label">Relationships</div>
+          <p id="relationships"></p>
+        </article>
+        <article class="mini-card">
+          <div class="section-label">Energy &amp; Focus</div>
+          <p id="mind-and-energy"></p>
+        </article>
+        <article class="mini-card">
+          <div class="section-label">Watch Out For</div>
+          <p id="watch-out-for"></p>
+        </article>
+      </div>
+
+      <article class="advice-card">
+        <div class="section-label">Daily Advice</div>
+        <p id="advice"></p>
+      </article>
+
+      <div class="meta-grid">
+        <div class="meta-row">
+          <span class="label">Best Window</span>
+          <span id="best-window" class="value"></span>
+        </div>
+        <div class="meta-row">
+          <span class="label">Lucky Color</span>
+          <span id="lucky-color" class="value"></span>
+        </div>
+      </div>
+
+      <details>
+        <summary>View today's calculated sky data</summary>
+        <div class="sky-meta">
+          <span id="sky-time"></span>
+          <span id="moon-phase"></span>
+          <span id="retrograde"></span>
+        </div>
+        <ul id="planet-list" class="planet-list"></ul>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("horoscope-form");
+    const nameInput = document.getElementById("name");
+    const dobInput = document.getElementById("dob");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error-box");
+    const resultSection = document.getElementById("result");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const name = nameInput.value.trim();
+      const dob = dobInput.value.trim();
+
+      if (!name) {
+        showError("Please enter your name.");
+        nameInput.focus();
+        return;
+      }
+
+      if (!dob) {
+        showError("Please enter your date of birth (e.g., 24/02/2007).");
+        dobInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Preparing your daily reading...";
+
+      try {
+        const response = await fetch("/api/horoscope", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, dob }),
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_) {}
+
+        if (!response.ok) {
+          showError(data.detail || "Could not load today's reading. Please try again.");
+          return;
+        }
+
+        document.getElementById("greeting").textContent = data.greeting;
+        document.getElementById("sign-badge").textContent =
+          `${data.sun.sign} · ${Number(data.sun.degree).toFixed(1)}° · ${data.sun.element} / ${data.sun.quality}`;
+
+        const cuspEl = document.getElementById("cusp-note");
+        if (data.sun.is_cusp) {
+          cuspEl.textContent = "Note: This birthday falls right near a sign boundary (cusp), so exact birth time can shift the sign.";
+          cuspEl.classList.remove("hidden");
+        } else {
+          cuspEl.classList.add("hidden");
+        }
+
+        document.getElementById("sky-highlight").textContent = data.reading.sky_highlight;
+        document.getElementById("overall-vibe").textContent = data.reading.overall_vibe;
+        document.getElementById("morning").textContent = data.reading.morning;
+        document.getElementById("afternoon").textContent = data.reading.afternoon;
+        document.getElementById("evening").textContent = data.reading.evening;
+        document.getElementById("career").textContent = data.reading.career;
+        document.getElementById("relationships").textContent = data.reading.relationships;
+        document.getElementById("mind-and-energy").textContent = data.reading.mind_and_energy;
+        document.getElementById("watch-out-for").textContent = data.reading.watch_out_for;
+        document.getElementById("advice").textContent = data.reading.advice;
+        document.getElementById("best-window").textContent = data.reading.best_window;
+        document.getElementById("lucky-color").textContent = data.reading.lucky_color;
+
+        document.getElementById("sky-time").textContent = `Calculated at: ${data.sky.timestamp_utc}`;
+        document.getElementById("moon-phase").textContent = `Moon Phase: ${data.sky.moon_phase}`;
+        document.getElementById("retrograde").textContent = `Retrograde: ${data.sky.retrograde}`;
+
+        const planetList = document.getElementById("planet-list");
+        planetList.replaceChildren();
+        data.sky.planets.forEach((entry) => {
+          const li = document.createElement("li");
+          li.textContent = entry;
+          planetList.appendChild(li);
+        });
+
+        resultSection.classList.remove("hidden");
+        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (_) {
+        showError("Could not reach the local server. Make sure uvicorn is still running in the Terminal.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Get Today's Reading";
+      }
+    });
+  </script>
+</body>
+</html>
